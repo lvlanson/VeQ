@@ -1,5 +1,12 @@
+"""VeQ: vector quantization for PyTorch."""
+
 from veq._core import hello_from_bin
 
 
 def hello() -> str:
+    """Return a greeting.
+
+    Return:
+        A greeting string produced by ``vec._core``.
+    """
     return hello_from_bin()
