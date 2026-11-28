@@ -30,6 +30,7 @@ build-backend = "maturin"
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
+    "pre-commit>=4.6.2",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
