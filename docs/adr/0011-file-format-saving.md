@@ -10,7 +10,7 @@ Model configurations can be saved for reloading when pausing training, retrainin
 ## Decision
 The `.veq` format will be a zip container. It will contain
 - `config.json` describing the component names, hyperparameters and versioning of the components
-- `weights.safetensors` the weights of the models as state_dict (including backbone either by reference with hash check or as weights)
+- `weights.safetensors` the weights of the models as stat_dict (including backbone either by reference or as weights)
 - `metadata.json` format_version, VeQ version, backend, torch version, timestamp
 - `training` (optional) strategy, optimizer state, epoch/step, RNG states which will load on the minor versions seamlessly
 The API will be `veq.save(model, path)` to save the model, and by adding `trainer=trainer` the optional training parameters will be saved too. `veq.load` will purely load the model without training regime, while `veq.Trainer.resume(path)` will allow to continue training from the last state. Weights will not be pickled, hence no code can be executed when loading. Loading a config using a rust backend will load in the pytorch environment.
