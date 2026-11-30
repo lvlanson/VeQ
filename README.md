@@ -14,8 +14,7 @@
 # VeQ
 
 Vector quantization for PyTorch: LVQ, GLVQ, GMLVQ and related
-prototype-based methods from the Mittweida, Groningen and
-Bielefeld community, in one extensible library.
+prototype-based methods.
 
 **Status:** early development, not yet released.
 
