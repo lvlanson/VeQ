@@ -1,6 +1,6 @@
 # ADR-0007: Shared cores and slot contracts
 
-- Status: Accepted
+- Status: Superseded in part (CompetitionResult) by ADR-0016
 - Date: 2026-11-29
 - Deciders: Thomas Davies
 
