@@ -17,6 +17,7 @@ extensions = [
     "sphinx.ext.mathjax",  # LaTeX in docs and ADRs
     "myst_parser",  # Markdown pages (ADRs)
     "sphinxcontrib.bibtex",  # references.bib (ADR-0014)
+    "sphinxcontrib.mermaid",
 ]
 
 myst_enable_extensions = ["dollarmath"]  # $\Omega$ in your ADRs
