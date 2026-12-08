@@ -1,4 +1,4 @@
-# Inference determination from training
+# ADR-0017: Inference determination from training
 
 - Status: Accepted
 - Date: 3-12-2026
