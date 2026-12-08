@@ -6,5 +6,6 @@ Vector quantization for PyTorch.
 :maxdepth: 1
 :caption: Design
 
+README
 adr/index
 ```

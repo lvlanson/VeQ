@@ -1,4 +1,4 @@
-# Models' ability to save history
+# ADR-0018: Models' ability to save history
 
 - Status: Accepted
 - Date: 3-12-2026

@@ -1,4 +1,4 @@
-# Loss owns the competition rule
+# ADR-0016: Loss owns the competition rule
 
 - Status: Accepted
 - Date: 3-12-2026
