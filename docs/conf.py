@@ -21,6 +21,7 @@ extensions = [
 ]
 
 myst_enable_extensions = ["dollarmath"]  # $\Omega$ in your ADRs
+myst_fence_as_directive = ["mermaid"]
 autodoc_mock_imports = ["veq._core"]  # docs build without compiling Rust
 autodoc_typehints = "description"
 bibtex_bibfiles = ["references.bib"]
