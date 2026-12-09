@@ -64,7 +64,7 @@ model.predict(x_test)
 ```
 
 Each level wraps the one below it, so you can always drop down a level
-without rewriting your model. See [ADR-0019](docs/adr/0019-….md).
+without rewriting your model. See [ADR-0019](docs/adr/0019-stateless-strategy.md).
 
 ## License
 See LICENSE.
