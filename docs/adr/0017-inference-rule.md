@@ -24,7 +24,7 @@ A supervised rule such as `ClosestCorrectAndWrong` needs the labels `y`, which a
 3. Every competition declares `inference_rule()`: an `UnsupervisedCompetition` returns itself, a `SupervisedCompetition` returns its unsupervised counterpart (e.g. `ClosestCorrectAndWrong` → `WinnerTakesAll`). The model never checks the type.
 4. ~The inference rule is taken from the loss when the loss is assigned or training starts, never inside `forward`.~ The rule last used in training is the default.
 5. The user can override it with `model.set_inference_rule(rule)`. ~Training again overwrites the override.~ Deepcopying overwrites at training automatically.
-6. The inference rule is saved with the model [(ADR-0011)](/docs/adr/0011-file-format-saving.md).
+6. The inference rule is saved with the model [(ADR-0011)](0011-file-format-saving.md).
 7. Training and prediction are explicit paths: the Strategy calls the loss, `model.predict()` uses the inference rule. There is no branching on PyTorch's `self.training` flag.
 
 ## Consequences

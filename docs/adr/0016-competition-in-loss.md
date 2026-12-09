@@ -22,7 +22,7 @@ For example, GLVQ needs the closest correct and closest wrong prototype (d⁺, d
 3. `Loss` will be an abstract class only holding the `Competition`. The `Loss` will branch into two abstract subclasses
     - `UnsupervisedLoss` not dependent on label information in the forward computation
     - `SupervisedLoss` dependent on label information in the forward computation
-4. The `Loss` will live inside the `GradientStrategy`. `GradientStrategy` is a subclass of `Strategy` [(ADR-0008)](/docs/adr/0008-separation-gradient-and-training.md) (opposed to `UpdateRuleStrategy`, which uses heuristic update rules)
+4. The `Loss` will live inside the `GradientStrategy`. `GradientStrategy` is a subclass of `Strategy` [(ADR-0008)](0008-separation-gradient-and-training.md) (opposed to `UpdateRuleStrategy`, which uses heuristic update rules)
 5. There are two kinds of competition: `Competition`
     - `UnsupervisedCompetition`, e.g. `WinnerTakesAll`, `Ranking`
     - `SupervisedCompetition`, e.g. `ClosestCorrectAndWrong`
