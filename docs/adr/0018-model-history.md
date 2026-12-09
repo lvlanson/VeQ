@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 3-12-2026
 - Deciders: Thomas Davies
-- Related: [ADR-0011](/docs/adr/0011-file-format-saving.md), [ADR-0014](/docs/adr/0014-literature-references.md), [ADR-0017](/docs/adr/0017-inference-rule.md)
+- Related: [ADR-0011](0011-file-format-saving.md), [ADR-0014](0014-literature-references.md), [ADR-0017](0017-inference-rule.md)
 ---
 - Amended: 9-12-2026 (Decision 5)
 - Author: Thomas Davies

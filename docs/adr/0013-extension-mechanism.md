@@ -12,7 +12,7 @@
 - Author: Thomas Davies
 
 ## Context
-Users and partner labs must be able to add components without changing VeQ. Components must fit together (ADR-0007), the fit must be checked before training, and custom components must survive saving and loading (ADR-0011).
+Users and partner labs must be able to add components without changing VeQ. Components must fit together ([ADR-0007](0007-slot-contracts.md)), the fit must be checked before training, and custom components must survive saving and loading ([ADR-0011](0011-file-format-saving.md)).
 
 ## Decision
 1. **Abstract base classes.** One per slot (`Prototypes`, `Distance`, `Competition`, `Readout`, `Loss`, `UpdateRule`, `Initializer`), each an `nn.Module` + `ABC` with few abstract methods and shared defaults (`config()`, `project_()`, `lr_scale`). `Strategy` is a plain ABC. Hierarchies are one level deep on classes: `OmegaDistance` subclasses `Distance`, never `SquaredEuclidean`, but abstract classes can inherit on more levels: `SupervisedLoss` subclasses `Loss`, `SupervisedCompetition` subclasses `Competition`, `UnsupervisedLoss` subclasses `Loss`, `UnsupervisedCompetition` subclasses `Competition`.

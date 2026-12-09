@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-3
 - Deciders: Thomas Davies
-- Related: [ADR-0016](/docs/adr/0016-competition-in-loss.md), [ADR-0011](/docs/adr/0011-file-format-saving.md)
+- Related: [ADR-0016](0016-competition-in-loss.md), [ADR-0011](0011-file-format-saving.md)
 ---
 - Amended: 2026-12-9
     - Decision 1 added
