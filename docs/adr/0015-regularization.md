@@ -12,7 +12,7 @@ Some methods benefit from regularization, e.g. the log det(ΩΩᵀ) term for GML
 - Components may implement an optional `regularizer()` returning a scalar term R.
 - `GradientStrategy` adds Σ λᵢ·Rᵢ to the loss only for terms the user enables, e.g. `GradientStrategy(..., regularizers={Slot.DISTANCE: 0.01})`. Off by default.
 - λ lives on the strategy, because all learning logic lives there (ADR-0008).
-- `UpdateRuleStrategy` has no loss, so regularization does not apply. Constraints use `project_()` (ADR-0007).
+- `UpdateRuleStrategy` has no loss, so regularization does not apply. Constraints use `project_()` ([ADR-0007](0007-slot-contracts.md)).
 
 ## Consequences
 - (+) Zero cost when unused
