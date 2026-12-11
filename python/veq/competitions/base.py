@@ -17,13 +17,41 @@ class CompetitionResult:
     competition requires.
 
     Attributes:
-        distances: for input x the distances for prototypes w
-                   as torch.Tensor (batch, n_prototypes)
-        winners: for input x the relevant prototypes w as torch.Tensor, (batch,)
+        distances:  for input x the distances for prototypes w
+                    as torch.Tensor (batch, n_prototypes)
+        winners:    for input x the relevant prototypes w as torch.Tensor, (batch,)
     """
 
     distances: torch.Tensor
     winners: torch.Tensor
+
+
+@dataclass(frozen=True)
+class SupervisedCompetitionResult:
+    """SupervisedCompetitionResult for labelled VQ competitions.
+
+    In the most basic vector quantized classifiers a competition will give
+    the best matching and best non-matching prototype as a result of the
+    competition. For the optimization we require d_plus and d_minus, where
+    d_plus is the distance of the best matching prototype and d_minus the
+    distance of the best non-matching prototype. To assign the update to
+    the winning prototypes the indices will be returned aswell.
+
+    Attributes:
+        d_plus:     distance of best matching prototype and input x as
+                    `torch.Tensor`
+        d_minus:    distance of the best non-matching prototype and
+                    input x as `torch.Tensor`
+        idx_plus:   indices of the the prototypes corresponding to
+                    d_plus as `torch.Tensor`
+        idx_minus:  indices of the prototypes corresponding to
+                    d_minus as `torch.Tensor`
+    """
+
+    d_plus: torch.Tensor
+    d_minus: torch.Tensor
+    idx_plus: torch.Tensor
+    idx_minus: torch.Tensor
 
 
 class Competition(nn.Module, ABC):
