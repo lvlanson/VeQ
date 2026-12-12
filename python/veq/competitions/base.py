@@ -63,11 +63,30 @@ class Competition(nn.Module, ABC):
     minimum requirements for typing out a competition.
     """
 
-    @abstractmethod
-    def forward(self, distances: torch.Tensor) -> CompetitionResult:
-        """Return the result of the competition.
+class SupervisedCompetition(Competition):
 
-        Args:
-            distances: the distance matrix for some x and prototypes w
-                       as torch.Tensor (batch, n_prototypes)
-        """
+    @abstractmethod
+    def forward(
+        self,
+        distances: torch.Tensor,
+        y: torch.Tensor,
+        prototype_labels: torch.Tensor
+    ) -> SupervisedCompetitionResult:
+        ...
+
+    @abstractmethod
+    def inference_rule(self) -> UnsupervisedCompetition:
+        ...
+
+class UnsupervisedCompetition(Competition):
+
+    @abstractmethod
+    def forward(
+        self,
+        distances: torch.Tensor,
+    ) -> CompetitionResult:
+        ...
+
+    def interence_rule(self) -> UnsupervisedCompetition:
+        return self
+
