@@ -29,7 +29,7 @@ classDiagram
         +distance: Distance
         +readout: Readout
         -_inference_rule: UnsupervisedCompetition
-        +history: list~HistoryEvent~
+        +history: History
         +forward(x) Tensor
         +set_inference_rule(rule) None
         -_set_inference_rule(rule, source) None
@@ -37,21 +37,21 @@ classDiagram
     }
 
     class Prototypes {
-        <<abstract>>
+        <<abstract Component>>
         +n_prototypes: int
         +dim: int
         +forward() Tensor
     }
     class Distance {
-        <<abstract>>
+        <<abstract Component>>
         +forward(x, w) Tensor
     }
     class Readout {
-        <<abstract>>
+        <<abstract Component>>
         +forward(result, prototype_labels) Tensor
     }
     class UnsupervisedCompetition {
-        <<abstract>>
+        <<abstract Component>>
         +forward(distances) CompetitionResult
     }
 
@@ -59,6 +59,48 @@ classDiagram
     VQModel *-- Distance
     VQModel *-- Readout
     VQModel *-- UnsupervisedCompetition : _inference_rule (deep copy)
+```
+
+To give every component of the model and training a uniform behavior for recording configurations, everything (except strategy) will inherit from `Component` such that a history can be easily recorded (ADR-0020).
+```mermaid
+classDiagram
+    direction TB
+
+    class Component {
+        <<abstract nn.Module>>
+        +schema: int
+        +settings()* dict
+        +config() ComponentConfig
+        +replace(keep_weights, overrides) Self
+    }
+    class ComponentConfig {
+        <<frozen dataclass>>
+        +cls: type
+        +schema: int
+        +settings: dict
+    }
+    class Prototypes {
+        <<abstract>>
+    }
+    class Distance {
+        <<abstract>>
+    }
+    class Competition {
+        <<abstract>>
+    }
+    class Loss {
+        <<abstract>>
+    }
+    class Readout {
+        <<abstract>>
+    }
+
+    Component ..> ComponentConfig : config()
+    Component <|-- Prototypes
+    Component <|-- Distance
+    Component <|-- Competition
+    Component <|-- Loss
+    Component <|-- Readout
 ```
 
 ## 2. Loss Architecture
@@ -74,13 +116,13 @@ classDiagram
     - `NeuralGasLoss` for `UnsupervisedLoss` specifically for Neural Gas
 
 ```mermaid
- classDiagram
+classDiagram
     direction TB
 
     class Loss {
         <<abstract>>
         +competition: Competition
-        +config() dict
+        +inference_rule() UnsupervisedCompetition
     }
     class UnsupervisedLoss {
         <<abstract>>
@@ -124,7 +166,7 @@ classDiagram
     direction TB
 
     class Competition {
-        <<abstract>>
+        <<abstract Component>>
         +inference_rule() UnsupervisedCompetition
     }
     class UnsupervisedCompetition {
@@ -189,11 +231,14 @@ classDiagram
     class Strategy {
         <<abstract>>
         +inference_rule()* UnsupervisedCompetition
-        +step(model, batch) None
+        +build_optimizer(model) Optimizer | None
+        +step(run, x, y)* Tensor
+        +config()* ComponentConfig
     }
     class GradientStrategy {
         +loss: Loss
-        +optimizer: Optimizer
+        +optimizer_factory: Callable
+        +build_optimizer(model) Optimizer
     }
     class UpdateRuleStrategy {
         +rule: UpdateRule
@@ -202,6 +247,7 @@ classDiagram
     class Loss {
         <<abstract>>
         +competition: Competition
+        +inference_rule() UnsupervisedCompetition
     }
     class UpdateRule {
         <<abstract>>
@@ -213,6 +259,11 @@ classDiagram
         -_set_inference_rule(rule, source) None
         -_record_training_run(details) None
     }
+    class Run {
+        <<frozen dataclass>>
+        +model: VQModel
+        +optimizer: Optimizer | None
+    }
 
     Strategy <|-- GradientStrategy
     Strategy <|-- UpdateRuleStrategy
@@ -220,17 +271,20 @@ classDiagram
     UpdateRuleStrategy *-- UpdateRule
     class Trainer {
         +strategy: Strategy
-        +fit(model, data, epochs, seed) None
+        +fit(model, data, epochs, seed) list~float~
     }
     class start_run {
         <<function>>
-        +start_run(model, strategy, details) None
+        +start_run(model, strategy, details) Run
     }
 
     Trainer o-- Strategy
-    Trainer ..> start_run : canother alls once per fit()
-    start_run ..> Strategy : inference_rule()
-    start_run ..> VQModel : sets inference rule + TRAINING_RUN``
+    Trainer ..> start_run : calls once per fit()
+    start_run ..> Strategy : inference_rule() + build_optimizer(model)
+    start_run ..> VQModel : sets inference rule + TRAINING_RUN
+    start_run ..> Run : returns
+    Run o-- VQModel
+    Strategy ..> Run : step(run, x, y)
 ```
 
 A model is recording its `HistoryEvent`s to allow reproducibility in how a model was trained. We will detail the parts of `VQModel` related to the recording of `HistoryEvent`s here. `HistoryEvent`s are only recorded, if the `VQModel._history_enabled` flag is set to `True`. A record is triggered during each training and records `HistoryEvent` as a `list` of four types of information (ADR-0018)
@@ -255,12 +309,16 @@ classDiagram
 
     class VQModel {
         <<nn.Module>>
-        +history: list~HistoryEvent~
-        -_history_enabled: bool
-        -_record(kind, source, details) None
-        -__setattr__(name, value) None
+        +history: History
+        -#95;#95;setattr#95;#95;(name, value) None
         -_set_inference_rule(rule, source) None
         -_record_training_run(details) None
+    }
+    class History {
+        -_events: list~HistoryEvent~
+        +enabled: bool
+        +events: tuple~HistoryEvent~
+        +record(kind, source, details) None
     }
     class HistoryEvent {
         <<frozen dataclass>>
@@ -280,6 +338,12 @@ classDiagram
         <<enumeration>>
         USER
         TRAINING
+    }
+    class Slot {
+        <<enumeration>>
+        PROTOTYPES
+        DISTANCE
+        READOUT
     }
 
     class EventDetails {
@@ -307,21 +371,23 @@ classDiagram
     }
     class ComponentConfig {
         <<frozen dataclass>>
-        +cls: str
+        +cls: type
         +schema: int
         +settings: dict
     }
 
+    VQModel *-- History : owns, only the model writes
+    History *-- "0..*" HistoryEvent : append-only
+    HistoryEvent --> EventKind
+    HistoryEvent --> EventSource
+    HistoryEvent *-- EventDetails
     EventDetails <|-- ComponentSet
     EventDetails <|-- ConfigChanged
     EventDetails <|-- InferenceRuleSet
     EventDetails <|-- TrainingRun
-    HistoryEvent *-- EventDetails
+    ComponentSet --> Slot
+    ConfigChanged --> Slot
     ComponentSet --> ComponentConfig
     InferenceRuleSet --> ComponentConfig
     TrainingRun --> ComponentConfig
-
-    VQModel *-- "0..*" HistoryEvent : append-only, only the model writes
-    HistoryEvent --> EventKind
-    HistoryEvent --> EventSource
 ```
