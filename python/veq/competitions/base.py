@@ -1,5 +1,7 @@
 """Abstract base class of the competition."""
 
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -63,11 +65,31 @@ class Competition(nn.Module, ABC):
     minimum requirements for typing out a competition.
     """
 
-    @abstractmethod
-    def forward(self, distances: torch.Tensor) -> CompetitionResult:
-        """Return the result of the competition.
 
-        Args:
-            distances: the distance matrix for some x and prototypes w
-                       as torch.Tensor (batch, n_prototypes)
-        """
+class SupervisedCompetition(Competition):
+    """Abstraction branch of competition for supervised competitions."""
+
+    @abstractmethod
+    def forward(
+        self, distances: torch.Tensor, y: torch.Tensor, prototype_labels: torch.Tensor
+    ) -> SupervisedCompetitionResult:
+        """Docstring."""
+
+    @abstractmethod
+    def inference_rule(self) -> UnsupervisedCompetition:
+        """Docstring."""
+
+
+class UnsupervisedCompetition(Competition):
+    """Abstraction branch of competition for unsupervised competitions."""
+
+    @abstractmethod
+    def forward(
+        self,
+        distances: torch.Tensor,
+    ) -> CompetitionResult:
+        """Docstring."""
+
+    def interence_rule(self) -> UnsupervisedCompetition:
+        """Docstring."""
+        return self
