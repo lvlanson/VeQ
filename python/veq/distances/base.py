@@ -1,12 +1,13 @@
 """Contains abstractions for distances."""
 
 from abc import ABC, abstractmethod
+from veq.component import Component
 
 import torch
 from torch import nn
 
 
-class Distance(nn.Module, ABC):
+class Distance(Component):
     """Abstract class of a general distance slot."""
 
     @abstractmethod

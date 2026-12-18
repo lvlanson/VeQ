@@ -1,7 +1,7 @@
 """Abstract base class of the competition."""
 
 from __future__ import annotations
-
+from veq.component import Component
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -56,7 +56,7 @@ class SupervisedCompetitionResult:
     idx_minus: torch.Tensor
 
 
-class Competition(nn.Module, ABC):
+class Competition(Component):
     """Competition abstracts the structure of VQ competitions.
 
     Across the different VQ models different competitions are utilized. In
