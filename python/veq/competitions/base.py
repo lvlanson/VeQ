@@ -90,6 +90,6 @@ class UnsupervisedCompetition(Competition):
     ) -> CompetitionResult:
         """Docstring."""
 
-    def interence_rule(self) -> UnsupervisedCompetition:
+    def inference_rule(self) -> UnsupervisedCompetition:
         """Docstring."""
         return self
