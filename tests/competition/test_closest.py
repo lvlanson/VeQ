@@ -11,29 +11,29 @@ from veq.competitions.wta import WinnerTakesAll
 def test_closest_correct_and_wrong_result() -> None:
     """Testing if results match expectated values."""
 
-    distances = torch.Tensor([[0.5, 0.2, 0.9, 0.4]])
-    y = torch.Tensor([1])
-    prototypes_labels = torch.Tensor([0, 0, 1, 1])
+    distances = torch.tensor([[0.5, 0.2, 0.9, 0.4]])
+    y = torch.tensor([1])
+    prototypes_labels = torch.tensor([0, 0, 1, 1])
 
     result = ClosestCorrectAndWrong()(distances, y, prototypes_labels)
     expected = SupervisedCompetitionResult(
-        d_plus=torch.Tensor([0.4]),
-        d_minus=torch.Tensor([0.2]),
-        idx_plus=torch.Tensor([3]),
-        idx_minus=torch.Tensor([1]),
+        d_plus=torch.tensor([0.4]),
+        d_minus=torch.tensor([0.2]),
+        idx_plus=torch.tensor([3]),
+        idx_minus=torch.tensor([1]),
     )
 
-    assert assert_close(result.d_plus, expected.d_plus)
-    assert assert_close(result.d_minus, expected.d_minus)
-    assert assert_close(result.idx_plus, expected.idx_plus)
-    assert assert_close(result.idx_minus, expected.idx_minus)
+    assert_close(result.d_plus, expected.d_plus)
+    assert_close(result.d_minus, expected.d_minus)
+    assert_close(result.idx_plus, expected.idx_plus)
+    assert_close(result.idx_minus, expected.idx_minus)
 
 
 def test_closest_correct_and_wrong_batch_size() -> None:
     """Testing if batch size matches."""
-    distances = torch.Tensor([[0.1, 0.5], [0.2, 0.6], [0.6, 0.1]])
-    y = torch.Tensor([0, 0, 1])
-    prototype_labels = torch.Tensor([0, 0, 1, 1])
+    distances = torch.tensor([[0.1, 0.5], [0.2, 0.6], [0.6, 0.1]])
+    y = torch.tensor([0, 0, 1])
+    prototype_labels = torch.tensor([0, 1])
 
     result = ClosestCorrectAndWrong()(distances, y, prototype_labels)
 

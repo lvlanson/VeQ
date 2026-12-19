@@ -55,12 +55,11 @@ class ClosestCorrectAndWrong(SupervisedCompetition):
         #  [1,1,1,1]    ==   [0,0,1,2],
         #  [1,1,1,1]]        [0,0,1,2]]
         correct = y[:, None] == prototype_labels[None, :]
-        incorrect = y[:, None] != prototype_labels[None, :]
 
         inf = torch.inf
         # if for torch.Tensor.min dim is passed, indices will be returned
-        d_plus, idx_plus = distances.masked_fill(correct, inf).min(dim=1)
-        d_minus, idx_minus = distances.masked_fill(incorrect, inf).min(dim=1)
+        d_plus, idx_plus = distances.masked_fill(~correct, inf).min(dim=1)
+        d_minus, idx_minus = distances.masked_fill(correct, inf).min(dim=1)
 
         return SupervisedCompetitionResult(
             d_plus=d_plus, d_minus=d_minus, idx_plus=idx_plus, idx_minus=idx_minus
