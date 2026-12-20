@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from veq.component import Component
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -90,6 +91,6 @@ class UnsupervisedCompetition(Competition):
     ) -> CompetitionResult:
         """Docstring."""
 
-    def interence_rule(self) -> UnsupervisedCompetition:
+    def inference_rule(self) -> UnsupervisedCompetition:
         """Docstring."""
         return self
