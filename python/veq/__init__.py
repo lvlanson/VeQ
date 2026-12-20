@@ -1,7 +1,7 @@
 """VeQ: vector quantization for PyTorch."""
 
 from veq._core import hello_from_bin
-
+from veq.component import Component, ComponentConfig
 
 def hello() -> str:
     """Return a greeting.

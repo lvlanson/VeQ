@@ -31,6 +31,11 @@ class EuclideanDistance(Distance):
         """
         return torch.sqrt(SquaredEuclideanDistance()(x, w))
 
+    def settings(self) -> dict[str, object]:
+        """Returns settings of the component as dictionary."""
+        return {}
+
+
 
 class SquaredEuclideanDistance(Distance):
     r"""Implementation of the squared Euclidean distance.
@@ -60,3 +65,8 @@ class SquaredEuclideanDistance(Distance):
             Distance matrix as a torch tensor, shape (batch, n_prototypes)
         """
         return torch.sum((x[:, None, :] - w[None, :, :]) ** 2, dim=-1)
+
+    def settings(self) -> dict[str, object]:
+        """Returns settings of the component as dictionary."""
+        return {}
+
