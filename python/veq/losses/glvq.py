@@ -72,7 +72,7 @@ class GLVQLoss(SupervisedLoss):
 
         return mu.mean()
 
-    @override
+    # @override
     def settings(self) -> dict:
         """Returns the settings of the loss for history recording.
 
