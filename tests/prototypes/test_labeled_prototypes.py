@@ -1,8 +1,5 @@
 """Unittest for veq.protypes.labeled_prototypes"""
 
-import torch
-from torch import nn
-
 from veq.prototypes.labeled_prototypes import LabeledPrototypes
 
 

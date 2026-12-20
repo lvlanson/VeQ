@@ -1,13 +1,13 @@
 """Abstract base class of the competition."""
 
 from __future__ import annotations
-from veq.component import Component
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 
 import torch
-from torch import nn
+
+from veq.component import Component
 
 
 @dataclass(frozen=True)

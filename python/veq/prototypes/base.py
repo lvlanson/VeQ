@@ -1,9 +1,10 @@
 """Implementation of the prototype abstract class."""
 
-from abc import ABC, abstractmethod
-from veq.component import Component
+from abc import abstractmethod
+
 import torch
-from torch import nn
+
+from veq.component import Component
 
 
 class Prototypes(Component):

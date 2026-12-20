@@ -3,6 +3,8 @@
 from veq._core import hello_from_bin
 from veq.component import Component, ComponentConfig
 
+__all__ = ["Component", "ComponentConfig"]
+
 
 def hello() -> str:
     """Return a greeting.

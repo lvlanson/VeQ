@@ -42,5 +42,4 @@ class LabeledPrototypes(Prototypes):
 
     def settings(self) -> dict[str, object]:
         """Returns settings of the component as dictionary."""
-
         return {"distribution": self._distribution, "dim": self._dim}
