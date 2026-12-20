@@ -51,6 +51,6 @@ class Component(nn.Module, ABC):
         if keep_weights:
             try:
                 new.load_state_dict(self.state_dict())
-            except ValueError:
-                print("Wrong dimensions. Try keep_weights = False.")
+            except RuntimeError:
+                raise ValueError("Wrong dimensions. Try keep_weights = False.")
         return new
