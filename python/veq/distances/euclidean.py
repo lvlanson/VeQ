@@ -36,7 +36,6 @@ class EuclideanDistance(Distance):
         return {}
 
 
-
 class SquaredEuclideanDistance(Distance):
     r"""Implementation of the squared Euclidean distance.
 
@@ -69,4 +68,3 @@ class SquaredEuclideanDistance(Distance):
     def settings(self) -> dict[str, object]:
         """Returns settings of the component as dictionary."""
         return {}
-

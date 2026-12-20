@@ -8,7 +8,6 @@ from veq.component import Component
 
 
 class ExampleComponent(Component):
-
     def __init__(self, dim: int = 3):
         super().__init__()
         self.dim = dim
@@ -32,9 +31,9 @@ def test_replace_different_dimension():
     component = ExampleComponent(dim=3)
     with pytest.raises(ValueError):
         component.replace(dim=5)
-    
+
     replaced = component.replace(dim=5, keep_weights=False)
-    
+
     assert replaced.dim == 5
 
 
