@@ -16,6 +16,9 @@ class LabeledPrototypes(Prototypes):
     def __init__(self, distribution: dict[int, int], dim: int) -> None:
         super().__init__()
 
+        self._distribution = distribution
+        self._dim = dim
+
         if not distribution or min(distribution.values()) <= 0:
             raise ValueError(
                 f"""Invalid distribution configuration for prototypes passed.
@@ -36,3 +39,7 @@ class LabeledPrototypes(Prototypes):
     @override
     def forward(self) -> torch.Tensor:
         return self.positions
+
+    def settings(self) -> dict[str, object]:
+        """Returns settings of the component as dictionary."""
+        return {"distribution": self._distribution, "dim": self._dim}

@@ -27,3 +27,7 @@ class WinnerTakesAll(UnsupervisedCompetition):
         return CompetitionResult(
             distances=distances, winners=torch.argmin(distances, dim=1)
         )
+
+    def settings(self) -> dict[str, object]:
+        """Returns settings of the component as dictionary."""
+        return {}

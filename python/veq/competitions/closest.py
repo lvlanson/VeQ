@@ -69,3 +69,7 @@ class ClosestCorrectAndWrong(SupervisedCompetition):
     def inference_rule(self) -> UnsupervisedCompetition:
         """Returns WinnerTakesAll as inference rule."""
         return WinnerTakesAll()
+
+    def settings(self) -> dict[str, object]:
+        """Returns settings of the component as dictionary."""
+        return {}
