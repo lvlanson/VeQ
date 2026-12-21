@@ -3,12 +3,12 @@
 from abc import ABC, abstractmethod
 
 import torch
-from torch import nn
 
 from veq.competitions.base import Competition
+from veq.component import Component
 
 
-class Loss(nn.Module, ABC):
+class Loss(Component):
     """Loss is the abstract base class for any gradient descent method.
 
     Attributes:
