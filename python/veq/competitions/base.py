@@ -1,4 +1,5 @@
 """Abstract base class of the competition."""
+
 from __future__ import annotations
 
 from abc import abstractmethod
@@ -73,7 +74,13 @@ class SupervisedCompetition(Competition):
     def forward(
         self, distances: torch.Tensor, y: torch.Tensor, prototype_labels: torch.Tensor
     ) -> SupervisedCompetitionResult:
-        """Forward pass of the learning rule during the training."""
+        """Forward pass of the learning rule during the training.
+
+        Args:
+            distances: distance tensor as `torch.Tensor`
+            y: labels for the respective data of the batch as `torch.Tensor`
+            prototype_labels: label distribution of the prototypes as `torch.Tensor`
+        """
 
     @abstractmethod
     def inference_rule(self) -> UnsupervisedCompetition:
@@ -88,11 +95,16 @@ class UnsupervisedCompetition(Competition):
         self,
         distances: torch.Tensor,
     ) -> CompetitionResult:
-        """Forward pass of the learning rule during the training stage."""
+        """Forward pass of the learning rule during the training stage.
+
+        Args:
+            distances: distance tensor as `torch.Tensor`
+        """
 
     def inference_rule(self) -> UnsupervisedCompetition:
-        """Docstring."""
+        """Inference rule of unsupervised competition algorithm.
 
-    def inference_rule(self) -> UnsupervisedCompetition:
-        """Docstring."""
+        In unsupervised competition, this is the same learning rule as in
+        the training stage.
+        """
         return self
