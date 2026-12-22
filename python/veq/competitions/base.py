@@ -1,5 +1,5 @@
 """Abstract base class of the competition."""
-
+from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -63,14 +63,12 @@ class Competition(nn.Module, ABC):
     minimum requirements for typing out a competition.
     """
 
-class SupervisedCompetition(Competition):
 
+class SupervisedCompetition(Competition):
+    """"""
     @abstractmethod
     def forward(
-        self,
-        distances: torch.Tensor,
-        y: torch.Tensor,
-        prototype_labels: torch.Tensor
+        self, distances: torch.Tensor, y: torch.Tensor, prototype_labels: torch.Tensor
     ) -> SupervisedCompetitionResult:
         """Forward pass of the learning rule during the training."""
 
@@ -80,7 +78,7 @@ class SupervisedCompetition(Competition):
 
 
 class UnsupervisedCompetition(Competition):
-
+    """"""
     @abstractmethod
     def forward(
         self,
@@ -91,4 +89,3 @@ class UnsupervisedCompetition(Competition):
     def inference_rule(self) -> UnsupervisedCompetition:
         """Forward pass of the learning rule in unsupervised learning; it is the same as the learning rule."""
         return self
-
