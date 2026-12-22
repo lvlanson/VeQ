@@ -3,12 +3,12 @@
 from abc import ABC, abstractmethod
 
 import torch
-from torch import nn
 
 from veq.competitions.base import Competition
+from veq.component import Component
 
 
-class Loss(nn.Module, ABC):
+class Loss(Component):
     """Loss is the abstract base class for any gradient descent method.
 
     Attributes:
@@ -51,7 +51,7 @@ class SupervisedLoss(Loss, ABC):
 
     @abstractmethod
     def forward(
-        self, distances: torch.Tensor, prototype_labels: torch.Tensor
+        self, distances: torch.Tensor, y: torch.Tensor, prototype_labels: torch.Tensor
     ) -> torch.Tensor:
         """Compute the loss for prototypes with respect to the distances and labels.
 
@@ -60,7 +60,10 @@ class SupervisedLoss(Loss, ABC):
                        with respect to the label information as `torch.Tensor`
                        (batch, n_prototyes)
 
+            y: labels of batch of data points used for optimization step as
+               `torch.Tensor` (batch, )
+
             prototype_labels: label information for each prototype to compute
                               loss according to classification problem as `torch.Tensor`
-                              (n_prototypes)
+                              (n_prototypes, )
         """

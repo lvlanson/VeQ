@@ -10,11 +10,15 @@ from veq.prototypes.base import Prototypes
 class LabeledPrototypes(Prototypes):
     """Builds labeled Prototypes.
 
-    Prototypes will be labeled according to their index in labels
+    Prototypes will be labeled according to their index in labels.
     """
 
     def __init__(self, distribution: dict[int, int], dim: int) -> None:
         super().__init__()
+
+        # create a shallow copy
+        self._distribution = dict(distribution)
+        self._dim = dim
 
         if not distribution or min(distribution.values()) <= 0:
             raise ValueError(
@@ -36,3 +40,7 @@ class LabeledPrototypes(Prototypes):
     @override
     def forward(self) -> torch.Tensor:
         return self.positions
+
+    def settings(self) -> dict[str, object]:
+        """Returns settings of the component as dictionary."""
+        return {"distribution": self._distribution, "dim": self._dim}
