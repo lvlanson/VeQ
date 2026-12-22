@@ -72,11 +72,13 @@ class SupervisedCompetition(Competition):
         y: torch.Tensor,
         prototype_labels: torch.Tensor
     ) -> SupervisedCompetitionResult:
-        ...
+        """Forward pass of the learning rule during the training."""
+
 
     @abstractmethod
     def inference_rule(self) -> UnsupervisedCompetition:
-        ...
+        """Learning rule used in the inference stage."""
+
 
 class UnsupervisedCompetition(Competition):
 
@@ -85,8 +87,9 @@ class UnsupervisedCompetition(Competition):
         self,
         distances: torch.Tensor,
     ) -> CompetitionResult:
-        ...
+        """Forward pass of the learning rule during the training stage."""
 
-    def interence_rule(self) -> UnsupervisedCompetition:
+    def inference_rule(self) -> UnsupervisedCompetition:
+        """Forward pass of the learning rule in unsupervised learning; it is the same as the learning rule."""
         return self
 
