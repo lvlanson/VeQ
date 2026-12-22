@@ -74,7 +74,6 @@ class SupervisedCompetition(Competition):
     ) -> SupervisedCompetitionResult:
         """Forward pass of the learning rule during the training."""
 
-
     @abstractmethod
     def inference_rule(self) -> UnsupervisedCompetition:
         """Learning rule used in the inference stage."""
