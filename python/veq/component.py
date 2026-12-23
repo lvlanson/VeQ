@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass
 
 from torch import nn
@@ -45,7 +46,7 @@ class Component(nn.Module, ABC):
 
     def replace(self, *, keep_weights: bool = True, **overrides) -> Self:
         """Replace one or more settings of Component."""
-        merged = self.settings().copy()
+        merged = deepcopy(self.settings())
         merged.update(overrides)
         new = type(self)(**merged)
         if keep_weights:
