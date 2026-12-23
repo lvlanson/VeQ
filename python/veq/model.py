@@ -7,10 +7,6 @@ from veq.prototypes.labeled_prototypes import LabeledPrototypes
 from veq.readouts.base import ReadOut
 
 
-class History:
-    """TODO."""
-
-
 class VQModel(nn.Module):
     """Docstring."""
 
@@ -23,4 +19,4 @@ class VQModel(nn.Module):
         record_history: bool = True,
     ) -> None:
         super().__init__()
-        self.history = History
+        self.history = ()
