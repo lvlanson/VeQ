@@ -19,7 +19,8 @@ class ExampleComponent(Component):
 
 
 def test_replace_without_arguments():
-    """Docstring"""
+    """Using .replace() without arguments returns a new
+    object with equal weights."""
     component = ExampleComponent()
     replaced = component.replace()
     assert replaced is not component
@@ -27,7 +28,8 @@ def test_replace_without_arguments():
 
 
 def test_replace_different_dimension():
-    """Docstring"""
+    """.replace() with incompatible dimensions produces a ValueError
+    unless keep_weights=False."""
     component = ExampleComponent(dim=3)
     with pytest.raises(ValueError):
         component.replace(dim=5)
@@ -38,7 +40,7 @@ def test_replace_different_dimension():
 
 
 def test_replace_does_not_modify_original():
-    """Docstring"""
+    """.replace() does not modify the original object."""
     component = ExampleComponent(dim=3)
 
     original_weights = component.weights
