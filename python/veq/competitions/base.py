@@ -74,11 +74,17 @@ class SupervisedCompetition(Competition):
     def forward(
         self, distances: torch.Tensor, y: torch.Tensor, prototype_labels: torch.Tensor
     ) -> SupervisedCompetitionResult:
-        """Docstring."""
+        """Forward pass of the learning rule during the training.
+
+        Args:
+            distances: distance tensor as `torch.Tensor`
+            y: labels for the respective data of the batch as `torch.Tensor`
+            prototype_labels: label distribution of the prototypes as `torch.Tensor`
+        """
 
     @abstractmethod
     def inference_rule(self) -> UnsupervisedCompetition:
-        """Docstring."""
+        """Learning rule used in the inference stage."""
 
 
 class UnsupervisedCompetition(Competition):
@@ -89,8 +95,16 @@ class UnsupervisedCompetition(Competition):
         self,
         distances: torch.Tensor,
     ) -> CompetitionResult:
-        """Docstring."""
+        """Forward pass of the learning rule during the training stage.
+
+        Args:
+            distances: distance tensor as `torch.Tensor`
+        """
 
     def inference_rule(self) -> UnsupervisedCompetition:
-        """Docstring."""
+        """Inference rule of unsupervised competition algorithm.
+
+        In unsupervised competition, this is the same learning rule as in
+        the training stage.
+        """
         return self
