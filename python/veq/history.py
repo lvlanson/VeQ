@@ -43,7 +43,7 @@ class ConfigChanged(ABC):
     """If a component changed its settings it is recorded.
 
     Attributes:
-        slot: which component slot is changed as enumerato `Slot`
+        slot: which component slot is changed as enumeration `Slot`
         changes: dictionary saving the component name and the changes set
                  in a tuple
     """
@@ -159,8 +159,16 @@ class History:
 
     def __len__(self) -> int:
         """Returns the number of recorded `HistoryEvent`s."""
-        return len(self.events)
+        return len(self._events)
 
     def __iter__(self) -> Iterator[HistoryEvent]:
         """Iterator for `History`."""
         return self._events.__iter__()
+
+    def __getitem__(self, id: int) -> HistoryEvent:
+        """Return HistoryEvents from History.events as shorthand."""
+        if id >= len(self):
+            raise IndexError(
+                f"Index of HistoryEvents exceeded with length of {len(self._events)}."
+            )
+        return self.events[id]

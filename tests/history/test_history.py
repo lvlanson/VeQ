@@ -4,7 +4,7 @@ import torch
 
 from veq.component import ComponentConfig
 from veq.distances.euclidean import EuclideanDistance
-from veq.history import ComponentSet, EventSource, History, Slot
+from veq.history import ComponentSet, EventSource, History, HistoryEvent, Slot
 from veq.prototypes.labeled_prototypes import LabeledPrototypes
 from veq.readouts import WinnerLabel
 
@@ -97,3 +97,17 @@ def test_type_history_events() -> None:
     history.record(source, details)
 
     assert isinstance(history.events, tuple)
+
+
+def test_history_item_getter() -> None:
+    """Test history[num] returns history event as shorthand."""
+
+    history = History(enabled=True)
+
+    source = EventSource.USER
+    details = ComponentSet(
+        slot=Slot.DISTANCE, component=ComponentConfig(EuclideanDistance, {})
+    )
+    history.record(source, details)
+
+    assert isinstance(history[0], HistoryEvent)
