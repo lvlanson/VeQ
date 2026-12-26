@@ -7,18 +7,27 @@ import torch
 
 from veq import VQModel
 from veq.competitions.wta import WinnerTakesAll
+from veq.component import ComponentConfig
 from veq.distances.euclidean import EuclideanDistance, SquaredEuclideanDistance
-from veq.history import ComponentSet, ConfigChanged
+from veq.history import (
+    ComponentSet,
+    ConfigChanged,
+    EventSource,
+    InferenceRuleSet,
+    Slot,
+    TrainingRun,
+)
 from veq.prototypes.labeled_prototypes import LabeledPrototypes
 from veq.readouts.label import WinnerLabel
 
 
-def create_model(dim: int = 5) -> VQModel:
+def create_model(dim: int = 5, record_history: bool = True) -> VQModel:
     """Create a dummy model for the tests."""
     return VQModel(
         prototypes=LabeledPrototypes(distribution={1: 2, 2: 2}, dim=dim),
         distance=EuclideanDistance(),
         readout=WinnerLabel(),
+        record_history=record_history,
     )
 
 
@@ -86,8 +95,52 @@ def test_history_config_changed():
 
 
 def test_history_component_set():
-    """Test if changing to another component records historyevent"""
+    """Test if changing to another component records historyevent."""
     model = create_model()
     model.distance = SquaredEuclideanDistance()
 
     assert isinstance(model.history[-1].details, ComponentSet)
+
+
+def test_history_inference_rule():
+    """Test when setting inference rule, that history record is produced."""
+    model = create_model()
+    model.set_inference_rule(WinnerTakesAll())
+
+    assert isinstance(model.history[-1].details, InferenceRuleSet)
+
+
+def test_no_history_recording():
+    """Test that no history is recorded, when"""
+    model = create_model(record_history=False)
+
+    assert len(model.history) == 0
+
+
+def test_training_run_recording():
+    """Test history recording for training runs."""
+
+    model = create_model()
+    training_run = TrainingRun(
+        ComponentConfig(cls=WinnerLabel, settings=WinnerLabel().settings()),
+        epochs=1,
+        seed=1,
+    )
+    model._record_training_run(training_run)
+
+    assert model.history[-1].source == EventSource.TRAINING
+    assert model.history[-1].details == training_run
+
+
+def test_init_history():
+    """Test all three components are recorded when initialized."""
+    model = create_model()
+
+    sources = [
+        event.details.slot
+        for event in model.history
+        if isinstance(event.details, ComponentSet)
+    ]
+    assert Slot.PROTOTYPES in sources
+    assert Slot.DISTANCE in sources
+    assert Slot.READOUT in sources
