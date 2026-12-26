@@ -10,13 +10,25 @@ from veq.prototypes.base import Prototypes
 class LabeledPrototypes(Prototypes):
     """Builds labeled Prototypes.
 
-    Prototypes will be labeled according to their index in labels
+    Prototypes will be labeled according to their index in labels.
+
+    Attributes:
+        _distribution: dictionary with dict[class, number_of_prototypes]
+        _dim: dimensionality of prototypes as `int`
     """
 
     def __init__(self, distribution: dict[int, int], dim: int) -> None:
+        """Constructor for Labeledprototypes.
+
+        Args:
+            distribution: distribution for prototypes with
+                          dict[class, number_of_prototypes]
+            dim: dimensionality of prototypes
+        """
         super().__init__()
 
-        self._distribution = distribution
+        # create a shallow copy
+        self._distribution = dict(distribution)
         self._dim = dim
 
         if not distribution or min(distribution.values()) <= 0:
