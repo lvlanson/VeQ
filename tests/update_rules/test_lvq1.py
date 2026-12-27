@@ -35,8 +35,3 @@ def test_lvq1loss_inference_rule() -> None:
     """Testing LVQ1Loss standard returns WTA as inference rule."""
 
     assert isinstance(LVQ1Rule().inference_rule(), WinnerTakesAll)
-
-
-test_lvq1loss_inference_rule()
-test_correct_update_one()
-test_correct_updates_several()
