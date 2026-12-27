@@ -22,49 +22,148 @@ prototype-based methods.
 
 ## Three ways to train
 
-VeQ separates *what* a model is from *how* it is trained. You choose how much
-control you want:
+You can train the same model in three ways. All three run the same training. They
+only differ in how much of it you write yourself.
 
-```mermaid
-flowchart TB
-  subgraph L3["veq.fit(model, strategy, data) - level 3: runs until converged"]
-    direction TB
-    conv{"converged?<br/>(stopping criterion)"}
-    subgraph L2["veq.Trainer(strategy).train(model, data, epochs) - level 2: epochs + callbacks"]
-      direction TB
-      subgraph L1["Granular - level 1: your own loop"]
-        direction TB
-        sr["start_run(model, strategy, details)<br/>copy inference rule + TRAINING_RUN event"]
-        loop["for each batch:<br/>strategy.step(model, x, y)"]
-        sr --> loop
-      end
-      cb["callbacks, logging, epoch counting"]
-      L1 --> cb
-    end
-    L2 --> conv
-    conv -- no --> L2
-  end
-  conv -- yes --> pred["model.predict(x)<br/>uses inference rule"]
+> **Note:** VeQ is in early development. The training part shown here is planned
+> and not available yet.
 
-```
+### Setup
+
+The setup is the same for all three.
+
+<details>
+<summary>Imports and example data</summary>
 
 ```python
-# 1. Granular: full control, your own loop
-start_run(model, strategy)
-for x, y in loader:
-    strategy.step(model, x, y)
+from functools import partial
 
-# 2. Trainer: epochs and callbacks handled for you
-veq.Trainer(strategy).train(model, loader, epochs=50)
+import torch
+from torch.utils.data import DataLoader, TensorDataset
 
-# 3. fit: trains until converged
-veq.fit(model, strategy, loader)
+import veq
+from veq import SupervisedGradientStrategy, VQModel, start_run
+from veq.distances.euclidean import SquaredEuclideanDistance
+from veq.history import TrainingRun
+from veq.losses import GLVQLoss
+from veq.prototypes.labeled_prototypes import LabeledPrototypes
+from veq.readouts import WinnerLabel
 
-model.predict(x_test)
+# two clouds of points, one per class
+points = torch.cat([torch.randn(100, 2) - 2, torch.randn(100, 2) + 2])
+labels = torch.cat([torch.zeros(100), torch.ones(100)]).long()
+data = TensorDataset(points, labels)
 ```
 
-Each level wraps the one below it, so you can always drop down a level
-without rewriting your model. See [ADR-0019](docs/adr/0019-stateless-strategy.md).
+</details>
+
+```python
+# what the model is: one prototype per class, in 2 dimensions
+model = VQModel(
+    LabeledPrototypes({0: 1, 1: 1}, dim=2),
+    SquaredEuclideanDistance(),
+    WinnerLabel(),
+)
+
+# how the model learns
+strategy = SupervisedGradientStrategy(GLVQLoss(), optimizer_cls=torch.optim.SGD, lr=0.1)
+
+# your data, split into batches
+loader = DataLoader(data, batch_size=32, shuffle=True)
+```
+
+### Training
+
+Pick one of the three. The `Trainer` is a good default.
+
+<table>
+<tr>
+<th align="left">What you write</th>
+<th align="left">Who does what</th>
+</tr>
+<tr>
+<td valign="top">
+
+**1. Write the loop yourself**<br>
+Full control over every step.
+
+```python
+torch.manual_seed(0)
+details = TrainingRun(strategy.config(), epochs=50, seed=0)
+run = start_run(model, strategy, details)
+for epoch in range(50):
+    for x, y in loader:
+        strategy.step(run, x, y)
+```
+
+</td>
+<td valign="top" nowrap>
+
+<b>You:</b><br>
+start the run<br>
+loop over epochs<br>
+loop over batches<br>
+decide when to stop
+
+<b>VeQ:</b><br>
+updates the prototypes
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**2. Use the <code>Trainer</code>**<br>
+It runs the loop from 1 for you. You only say how many epochs.
+
+```python
+trainer = veq.Trainer(strategy)
+trainer.fit(model, loader, epochs=50, seed=0)
+```
+
+</td>
+<td valign="top" nowrap>
+
+<b>You:</b><br>
+set the number of epochs
+
+<b>VeQ:</b><br>
+everything else
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**3. Use <code>veq.fit</code>**<br>
+It uses the <code>Trainer</code> from 2 and stops when the model no longer improves.
+
+```python
+veq.fit(model, strategy, loader)
+```
+
+</td>
+<td valign="top" nowrap>
+
+<b>VeQ:</b><br>
+everything
+
+</td>
+</tr>
+</table>
+
+A run is one training of one model from start to end. An epoch is one pass over
+the whole training data, and a batch is a small group of data points that is
+processed together.
+
+### Prediction
+
+```python
+predicted_labels = model.predict(points)
+```
+
+You can switch between the three ways without changing your model or your
+strategy, because each way uses the one before it.
 
 ## License
 See LICENSE.

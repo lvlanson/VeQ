@@ -19,6 +19,7 @@ from veq.competitions.base import (
     Competition,
     SupervisedCompetition,
     SupervisedCompetitionResult,
+    UnsupervisedCompetition,
 )
 from veq.competitions.closest import ClosestCorrectAndWrong
 from veq.competitions.wta import WinnerTakesAll
@@ -52,7 +53,7 @@ class GLVQLoss(SupervisedLoss):
 
     @property
     @override
-    def competition(self) -> SupervisedCompetition:
+    def competition(self) -> Competition:
         """Returns the competition used for computing the loss.
 
         Returns:
@@ -82,5 +83,5 @@ class GLVQLoss(SupervisedLoss):
         return {"competition": self._competition}
 
     @override
-    def inference_rule(self) -> Competition:
+    def inference_rule(self) -> UnsupervisedCompetition:
         return WinnerTakesAll()
