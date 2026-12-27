@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 
 import torch
 
-from veq.competitions.base import Competition
+from veq.competitions.base import Competition, UnsupervisedCompetition
 from veq.component import Component
 
 
@@ -21,7 +21,7 @@ class Loss(Component):
         """Competition rule related to the loss."""
 
     @abstractmethod
-    def inference_rule(self) -> Competition:
+    def inference_rule(self) -> UnsupervisedCompetition:
         """Return the competition rule used in loss.
 
         Returns:
