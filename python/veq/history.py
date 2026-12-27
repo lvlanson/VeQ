@@ -77,7 +77,6 @@ class TrainingRun(ABC):
 
     strategy: ComponentConfig
     epochs: int | None
-    seed: int
 
 
 EventDetails = ComponentSet | ConfigChanged | InferenceRuleSet | TrainingRun

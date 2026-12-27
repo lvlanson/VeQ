@@ -41,7 +41,7 @@ def test_forward_shape():
     """
     dim = 5
     model = create_model(dim)
-    batch_size = random.randint(1, 1000)
+    batch_size = random.randint(a=1, b=1000)
     x = torch.rand((batch_size, dim))
 
     distances = model(x)
@@ -65,8 +65,8 @@ def test_inference_batch_size():
     """Test if the prediction of WTA is of correc batch size."""
     dim = 5
     model = create_model(dim)
-    model.set_inference_rule(WinnerTakesAll())
-    batch_size = random.randint(1, 1000)
+    model.set_inference_rule(rule=WinnerTakesAll())
+    batch_size = random.randint(a=1, b=1000)
     x = torch.rand((batch_size, dim))
 
     prediction = model.predict(x)
@@ -105,7 +105,7 @@ def test_history_component_set():
 def test_history_inference_rule():
     """Test when setting inference rule, that history record is produced."""
     model = create_model()
-    model.set_inference_rule(WinnerTakesAll())
+    model.set_inference_rule(rule=WinnerTakesAll())
 
     assert isinstance(model.history[-1].details, InferenceRuleSet)
 
@@ -122,11 +122,10 @@ def test_training_run_recording():
 
     model = create_model()
     training_run = TrainingRun(
-        ComponentConfig(cls=WinnerLabel, settings=WinnerLabel().settings()),
+        strategy=ComponentConfig(cls=WinnerLabel, settings=WinnerLabel().settings()),
         epochs=1,
-        seed=1,
     )
-    model._record_training_run(training_run)
+    model._record_training_run(details=training_run)
 
     assert model.history[-1].source == EventSource.TRAINING
     assert model.history[-1].details == training_run

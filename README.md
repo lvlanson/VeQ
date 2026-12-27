@@ -89,9 +89,8 @@ Full control over every step.
 
 ```python
 torch.manual_seed(0)
-details = TrainingRun(strategy.config(), epochs=50, seed=0)
-run = start_run(model, strategy, details)
-for epoch in range(50):
+run = start_run(model, strategy, epochs=50)
+for _ in run.iter_epochs():
     for x, y in loader:
         strategy.step(run, x, y)
 ```
