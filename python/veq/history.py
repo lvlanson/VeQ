@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum, auto
 
+import torch
+
 from veq.component import ComponentConfig
 
 
@@ -99,11 +101,13 @@ class HistoryEvent:
         details: enumeration of the kind as
                 `EventDetails` (`ComponentSet`, `ConfigChanged`, `InferenceRuleSet`,
                 `TrainingRun`)
+        seed: the seed which torch holds at the time of recording the event as `int`
     """
 
     source: EventSource
     timestamp: datetime
     details: EventDetails
+    seed: int
 
 
 class History:
@@ -152,7 +156,10 @@ class History:
         if not self._enabled:
             return
         event = HistoryEvent(
-            source=source, timestamp=datetime.now(timezone.utc), details=details
+            source=source,
+            timestamp=datetime.now(timezone.utc),
+            details=details,
+            seed=torch.initial_seed(),
         )
         self._events.append(event)
 
