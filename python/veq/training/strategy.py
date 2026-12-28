@@ -9,6 +9,7 @@ heuristic methods.
 """
 
 from abc import ABC, abstractmethod
+from typing import Generic, TypeVar
 
 import torch
 from torch.optim import Optimizer
@@ -20,8 +21,14 @@ from veq.losses.base import Loss, SupervisedLoss
 from veq.model import VQModel
 from veq.training.run import Run
 
+# custom type for either torch.tensor or
+# tuple[torch.Tensor, torch.Tensor]
+BatchT = TypeVar(name="BatchT")
+LossT = TypeVar(name="LossT", bound=Loss)
 
-class Strategy(ABC):
+
+# make generic type BatchT available to class
+class Strategy(ABC, Generic[BatchT, LossT]):
     """Strategy abstract base class.
 
     The strategy directs the learning procedure. It will hold at least
@@ -46,19 +53,37 @@ class Strategy(ABC):
         Returns: configuration of the strategy as `ComponentConfig`
         """
 
+    @abstractmethod
+    def step_batch(self, run: Run, batch: BatchT) -> torch.Tensor:
+        """Wrapper for the step function called by `Trainer`.
+
+        Trainer will call fit on any `Strategy`, hence it must be
+        able to deal with Supervised and Unsupervised Strategies.
+        `step_batch` generalizes the call using the abstract type
+        `BatchT` to include only data points, or tuples of data points
+        and labels.
+
+        Args:
+            run: dataclass containing the model and optimizer as `Run`
+            batch: generic type for whatever the native stepfunction requires
+                   as `Generic[BatchT]`
+
+        Returns: Result of the forward pass of the strategy (step) as `torch.Tensor`
+        """
+
     def build_optimizer(self, model: VQModel) -> torch.optim.Optimizer | None:
         """If a strategy can build an optimizer this function will be overridden."""
         return None
 
 
-class GradientStrategy(Strategy, ABC):
+class GradientStrategy(Strategy[BatchT, LossT], ABC):
     """Strategy abstract base class using gradients."""
 
-    _loss: Loss
+    _loss: LossT
     _optimizer_cls: type[Optimizer]
 
     def __init__(
-        self, loss: Loss, optimizer_cls: type[Optimizer], **optimizer_settings
+        self, loss: LossT, optimizer_cls: type[Optimizer], **optimizer_settings
     ):
         """Constructor for any `GradientStrategy`.
 
@@ -71,7 +96,7 @@ class GradientStrategy(Strategy, ABC):
         the optimizer by passing the model to it.
 
         Args:
-            loss: loss of the model as `Loss`
+            loss: loss of the model as some `Loss`
             optimizer_cls: the optimization method as `torch.optim.Optimizer`
             optimizer_settings: initializer for `optimizer_cls` as **kwargs
         """
@@ -104,7 +129,7 @@ class GradientStrategy(Strategy, ABC):
         )
 
     @property
-    def loss(self) -> Loss:
+    def loss(self) -> LossT:
         """Returns the current loss of the strategy.
 
         Returns: loss of the strategy as `Loss`
@@ -120,7 +145,9 @@ class GradientStrategy(Strategy, ABC):
         return self.loss.inference_rule()
 
 
-class SupervisedGradientStrategy(GradientStrategy):
+class SupervisedGradientStrategy(
+    GradientStrategy[tuple[torch.Tensor, torch.Tensor], SupervisedLoss]
+):
     """Learning Strategy for Supervised Gradient Learning."""
 
     def __init__(
@@ -160,3 +187,38 @@ class SupervisedGradientStrategy(GradientStrategy):
         optimizer.step()  # move prototypes
 
         return loss.detach()
+
+    @override
+    def step_batch(
+        self, run: Run, batch: tuple[torch.Tensor, torch.Tensor]
+    ) -> torch.Tensor:
+        """Wrapper for Trainer to resolve generic Strategy.
+
+        The `Trainer` will call the `Strategy.step_batch` function
+        since supervised and unsupervised strategies have different
+        signatures on the step function. `step_batch` will simply call
+        the `step` function with the expected signature input.
+
+        Args:
+            run: dataclass containing the model and the optimizer as `Run`
+            batch: tuple (x: data points, y: labels) as `tuple[torch.Tensor,
+            torch.Tensor]`
+
+        Returns: forward pass of the strategy as `torch.Tensor`
+        """
+        if len(batch) != 2:
+            raise TypeError(
+                f"""batch should contain two tensors, but {len(batch)} was given."""
+            )
+        if batch[0].dim() != 2:
+            raise TypeError(
+                f"""x is supposed to be of dimension 2, but {batch[0].dim()}
+                was given."""
+            )
+        if batch[0].shape[0] != batch[1].shape[0]:
+            raise TypeError(
+                f"""x and y are supposed to have same count, but x has
+                {batch[0].shape[0]} and y has {batch[1].shape[0]}."""
+            )
+        x, y = batch
+        return self.step(run, x, y)
