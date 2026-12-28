@@ -143,3 +143,12 @@ def test_init_history():
     assert Slot.PROTOTYPES in sources
     assert Slot.DISTANCE in sources
     assert Slot.READOUT in sources
+
+
+def test_seed_consistency():
+    """Every event recorded should have the same seed on creating a VQModel."""
+    seed = torch.initial_seed()
+    model = create_model()
+
+    for event in model.history:
+        assert event.seed == seed

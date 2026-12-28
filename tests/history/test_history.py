@@ -111,3 +111,42 @@ def test_history_item_getter() -> None:
     history.record(source, details)
 
     assert isinstance(history[0], HistoryEvent)
+
+
+def test_seed_recording():
+    """Test recording an event stores a set seed correctly."""
+    torch.manual_seed(seed=43)
+
+    history = History()
+    source = EventSource.USER
+    details = ComponentSet(
+        slot=Slot.DISTANCE, component=ComponentConfig(EuclideanDistance, {})
+    )
+    history.record(source, details)
+
+    assert history[0].seed == 43
+
+
+def test_different_seed_recordings():
+
+    torch.manual_seed(seed=43)
+    history = History()
+    source_1 = EventSource.USER
+    details_1 = ComponentSet(
+        slot=Slot.PROTOTYPES,
+        component=ComponentConfig(
+            cls=LabeledPrototypes,
+            settings={"distribution": torch.rand((3, 3)), "dim": 3},
+        ),
+    )
+    history.record(source=source_1, details=details_1)
+
+    torch.manual_seed(seed=1337)
+    source_2 = EventSource.USER
+    details_2 = ComponentSet(
+        slot=Slot.READOUT, component=ComponentConfig(cls=WinnerLabel, settings={})
+    )
+    history.record(source=source_2, details=details_2)
+
+    assert history[0].seed == 43
+    assert history[1].seed == 1337
