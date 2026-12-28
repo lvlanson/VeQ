@@ -1,7 +1,10 @@
 import itertools
+from copy import deepcopy
 
+import pytest
 import torch
 from torch._tensor import Tensor
+from torch.utils.data import DataLoader, TensorDataset
 
 from veq.competitions.wta import WinnerTakesAll
 from veq.distances.euclidean import SquaredEuclideanDistance
@@ -11,7 +14,7 @@ from veq.model import VQModel
 from veq.prototypes.labeled_prototypes import LabeledPrototypes
 from veq.readouts.label import WinnerLabel
 from veq.training.run import start_run
-from veq.training.strategy import GradientStrategy
+from veq.training.strategy import SupervisedGradientStrategy
 
 
 def create_model(dim: int = 5, record_history: bool = True) -> VQModel:
@@ -31,8 +34,10 @@ def get_data(dim: int = 5) -> tuple[Tensor, Tensor]:
     return x, y
 
 
-def create_strategy() -> GradientStrategy:
-    return GradientStrategy(loss=GLVQLoss(), optimizer_cls=torch.optim.SGD, lr=0.1)
+def create_strategy() -> SupervisedGradientStrategy:
+    return SupervisedGradientStrategy(
+        loss=GLVQLoss(), optimizer_cls=torch.optim.SGD, lr=0.1
+    )
 
 
 def test_start_run_return():
@@ -152,10 +157,62 @@ def test_start_run_overwrites_inference_rule():
 
 
 def test_no_overwrite_of_inference_rule():
-    """start_run does not overwrite or set the inferencerule"""
+    """start_run does not overwrite or set the inferencerule."""
     model = create_model()
     inference_rule_before = WinnerTakesAll()
     model.set_inference_rule(inference_rule_before)
     strategy = create_strategy()
     start_run(model, strategy, overwrite_inference_rule=False)
     assert model.inference_rule is inference_rule_before
+
+
+def test_step_batch():
+    """test that step_batch and step return the same loss."""
+    model = create_model()
+    model_2 = deepcopy(x=model)
+    strategy = create_strategy()
+    run = start_run(model, strategy)
+    run_2 = start_run(model_2, strategy)
+    x, y = get_data()
+    loss_batch_step = strategy.step_batch(run, batch=(x, y))
+
+    loss_single_step = strategy.step(run_2, x, y)
+    assert loss_batch_step == loss_single_step
+
+
+def test_step_batch_with_dataloader():
+    """test if code runs on dataloader batches."""
+    # data
+    dim = 5
+    x_train = torch.rand((50, dim))
+    y_train = torch.randint(0, 2, (50,))
+    loader = DataLoader(TensorDataset(x_train, y_train), batch_size=10, shuffle=True)
+
+    # model, strategy, run
+    model = create_model(dim)
+    strategy = create_strategy()
+    run = start_run(model, strategy)
+    loss = -1
+    for batch in loader:
+        loss = strategy.step_batch(run, batch)
+
+    assert isinstance(loss, torch.Tensor)
+
+
+@pytest.mark.parametrize(
+    argnames="batch",
+    argvalues=[
+        torch.rand(2, 3),  # tensor with 2 rows: would be split silently
+        [torch.rand(10, 3)],  # list without labels
+    ],
+)
+def test_step_batch_rejects_missing_labels(batch) -> None:
+    model = create_model()
+    strategy = create_strategy()
+    run = start_run(model, strategy)
+    with pytest.raises(TypeError):
+        strategy.step_batch(run, batch)
+
+
+def test_type_error_single_tensor():
+    """test that a single tensor causes typeerror."""
