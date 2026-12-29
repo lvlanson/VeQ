@@ -28,7 +28,7 @@ LossT = TypeVar(name="LossT", bound=Loss)
 
 
 # make generic type BatchT available to class
-class Strategy(ABC, Generic[BatchT, LossT]):
+class Strategy(ABC, Generic[BatchT]):
     """Strategy abstract base class.
 
     The strategy directs the learning procedure. It will hold at least
@@ -76,7 +76,7 @@ class Strategy(ABC, Generic[BatchT, LossT]):
         return None
 
 
-class GradientStrategy(Strategy[BatchT, LossT], ABC):
+class GradientStrategy(Strategy[BatchT], ABC, Generic[BatchT, LossT]):
     """Strategy abstract base class using gradients."""
 
     _loss: LossT
