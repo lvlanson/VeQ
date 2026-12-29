@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/_static/logo/veq-logo-dark.svg">
-    <img alt="VeQ" src="docs/_static/logo/veq-logo-light.svg" width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/_static/logo/veq-logo.svg">
+    <img alt="VeQ" src="docs/_static/logo/veq-logo.svg" width="360">
   </picture>
 </p>
 
