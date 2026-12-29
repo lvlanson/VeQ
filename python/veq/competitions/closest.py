@@ -46,7 +46,11 @@ class ClosestCorrectAndWrong(SupervisedCompetition):
                 - distances of the best matching prototypes (n_batch,)
                 - distances of the best non-matching prototypes (n_batch,)
                 - indices of the best matching prototypes (n_batch,)
-                - indices of the best non-matching prototypes (n_batch,
+                - indices of the best non-matching prototypes (n_batch,)
+
+        Raises:
+            ValueError: If a batch label has no matching prototype or no
+                prototype with a different label.
         """
         # y = [0,1,1]     - y[:, None] = [[0], [1], [1]]
         # p_l = [0,0,1,2] - p_l[None,:] = [[0,0,1,2]]
@@ -55,6 +59,13 @@ class ClosestCorrectAndWrong(SupervisedCompetition):
         #  [1,1,1,1]    ==   [0,0,1,2],
         #  [1,1,1,1]]        [0,0,1,2]]
         correct = y[:, None] == prototype_labels[None, :]
+
+        missing = ~correct.any(dim=1)
+        if missing.any():
+            labels = y[missing].unique().tolist()
+            raise ValueError(f"No matching prototype for labels {labels}")
+        if correct.all(dim=1).any():
+            raise ValueError("No non-matching prototype for the batch label")
 
         inf = torch.inf
         # if for torch.Tensor.min dim is passed, indices will be returned

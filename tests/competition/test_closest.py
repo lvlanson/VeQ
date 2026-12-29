@@ -1,5 +1,6 @@
 """Unit tests for ClosestCorrectAndWrong."""
 
+import pytest
 import torch
 from torch.testing import assert_close
 
@@ -48,3 +49,31 @@ def test_closest_correct_and_wrong_inference() -> None:
     competition = ClosestCorrectAndWrong()
 
     assert isinstance(competition.inference_rule(), WinnerTakesAll)
+
+
+@pytest.mark.parametrize("labels", [[7], [0, 7], [7, 9, 7]])
+def test_missing_matching_prototypes(labels: list[int]) -> None:
+    distances = torch.zeros((len(labels), 3))
+
+    with pytest.raises(ValueError, match="No matching prototype") as error:
+        ClosestCorrectAndWrong()(
+            distances, torch.tensor(labels), torch.tensor([0, 0, 1])
+        )
+
+    assert str(sorted(set(labels) - {0, 1})) in str(error.value)
+
+
+def test_missing_non_matching_prototype() -> None:
+    with pytest.raises(ValueError, match="No non-matching prototype"):
+        ClosestCorrectAndWrong()(
+            torch.tensor([[0.2, 0.5]]), torch.tensor([1]), torch.tensor([1, 1])
+        )
+
+
+def test_prototype_label_absent_from_batch() -> None:
+    result = ClosestCorrectAndWrong()(
+        torch.tensor([[0.4, 0.3, 0.2]]), torch.tensor([0]), torch.tensor([0, 1, 2])
+    )
+
+    assert_close(result.d_plus, torch.tensor([0.4]))
+    assert_close(result.d_minus, torch.tensor([0.2]))
