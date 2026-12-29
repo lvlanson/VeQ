@@ -117,7 +117,7 @@ It runs the loop from 1 for you. You only say how many epochs.
 
 ```python
 trainer = veq.Trainer(strategy)
-trainer.fit(model, loader, epochs=50, seed=0)
+trainer.fit(model, loader, epochs=50)
 ```
 
 </td>
