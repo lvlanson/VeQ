@@ -167,6 +167,10 @@ class SupervisedGradientStrategy(
     def step(self, run: Run, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
         """Single training step.
 
+        The step does not check whether every label in `y` has a prototype. If one
+        is missing, the loss can become `nan`. If you write your own training loop,
+        call `model.prototypes.check_labels(y_train)` once before it.
+
         Args:
             run: dataobject containing the model and the optimizer as `Run`
             x: batch of data points for optimization step as `torch.Tensor`

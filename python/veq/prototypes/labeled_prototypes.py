@@ -17,6 +17,8 @@ class LabeledPrototypes(Prototypes):
         _dim: dimensionality of prototypes as `int`
     """
 
+    labels: torch.Tensor  # registered as a buffer in `__init__`
+
     def __init__(self, distribution: dict[int, int], dim: int) -> None:
         """Constructor for Labeledprototypes.
 
@@ -51,6 +53,29 @@ class LabeledPrototypes(Prototypes):
     @override
     def forward(self) -> torch.Tensor:
         return self.positions
+
+    def check_labels(self, y: torch.Tensor) -> None:
+        """Checks that every label in `y` has at least one prototype.
+
+        A label without a prototype makes the GLVQ loss `nan`. Call this once
+        with all training labels before training. It is not meant for every
+        batch, because it makes the CPU wait for the GPU.
+
+        Args:
+            y: labels of the training data as `torch.Tensor`. It can be on a
+               different device than the prototypes.
+
+        Raises:
+            ValueError: if a label in `y` has no prototype. The message names
+                all missing labels.
+        """
+        classes = torch.unique(y).to(self.labels.device)
+        missing = classes[~torch.isin(classes, self.labels)]
+        if missing.numel() > 0:
+            raise ValueError(
+                f"no prototypes for the labels {missing.tolist()}, "
+                f"prototypes exist for the labels {self.labels.unique().tolist()}."
+            )
 
     def settings(self) -> dict[str, object]:
         """Returns settings of the component as dictionary."""
