@@ -60,7 +60,7 @@ def test_unsupervised_self():
 
 def test_missing_method():
     with pytest.raises(TypeError, match="inference_rule"):
-        DummySupervised()
+        DummySupervised()  # pyright: ignore[reportAbstractUsage]
 
 
 def test_winner_takes_all_forward():
@@ -89,3 +89,6 @@ def test_closest_forward():
     torch.testing.assert_close(result.d_minus, torch.tensor([0.6, 0.1]))
     torch.testing.assert_close(result.idx_plus, torch.tensor([1, 2]))
     torch.testing.assert_close(result.idx_minus, torch.tensor([3, 0]))
+
+
+test_missing_method()
