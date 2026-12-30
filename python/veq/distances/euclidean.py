@@ -21,6 +21,10 @@ class EuclideanDistance(Distance):
         """Compute the Euclidean distance.
 
         The distance will be computed between datapoint(s) and the prototypes.
+        Note, naturally autograd will give the square root of 0 a derivative of
+        infinity, which will turn into nan and can crash the program. Therefore,
+        any 0 distance will be cast to 1 when taking the square root, and only
+        then will be casted back to 0 for return.
 
         Args:
             x: contains at least a datapoint, shape (batch, dim)
@@ -29,7 +33,16 @@ class EuclideanDistance(Distance):
         Returns:
             Distance matrix as a torch tensor, shape (batch, n_prototypes)
         """
-        return torch.sqrt(SquaredEuclideanDistance()(x, w))
+        # compute squared euclidean distance
+        squared = SquaredEuclideanDistance()(x, w)
+
+        # find distances which are 0
+        null = squared == 0
+
+        # derivative square root of 0 is inf, therefore mask all zeros with 1
+        # take square root, then replace with 0 again, then derivative will be a
+        # number again
+        return squared.masked_fill(null, 1.0).sqrt().masked_fill(null, 0.0)
 
     def settings(self) -> dict[str, object]:
         """Returns settings of the component as dictionary."""
