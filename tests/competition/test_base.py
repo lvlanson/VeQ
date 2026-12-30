@@ -60,7 +60,7 @@ def test_unsupervised_self():
 
 def test_missing_method():
     with pytest.raises(TypeError, match="inference_rule"):
-        competition = DummySupervised()
+        DummySupervised()
 
 
 def test_winner_takes_all_forward():
