@@ -23,8 +23,8 @@ from veq.training.run import Run
 
 # custom type for either torch.tensor or
 # tuple[torch.Tensor, torch.Tensor]
-BatchT = TypeVar(name="BatchT")
-LossT = TypeVar(name="LossT", bound=Loss)
+BatchT = TypeVar("BatchT")
+LossT = TypeVar("LossT", bound=Loss)
 
 
 # make generic type BatchT available to class
