@@ -48,6 +48,11 @@ class LabeledPrototypes(Prototypes):
         num = int(counts.sum())
         self.positions = nn.Parameter(data=torch.rand(num, dim))
 
+        if self.positions.shape[0] != labels.shape[0]:
+            raise ValueError(
+                "The number of prototypes must match the number of prototype labels."
+            )
+
     @override
     def forward(self) -> torch.Tensor:
         return self.positions
