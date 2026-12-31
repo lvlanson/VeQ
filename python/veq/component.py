@@ -46,7 +46,7 @@ class Component(nn.Module, ABC):
 
     def replace(self, *, keep_weights: bool = True, **overrides) -> Self:
         """Replace one or more settings of Component."""
-        merged = deepcopy(self.settings())
+        merged = deepcopy(x=self.settings())
         merged.update(overrides)
         new = type(self)(**merged)
         if keep_weights:

@@ -157,7 +157,7 @@ class History:
             return
         event = HistoryEvent(
             source=source,
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(tz=timezone.utc),
             details=details,
             seed=torch.initial_seed(),
         )
