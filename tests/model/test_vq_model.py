@@ -4,10 +4,13 @@ import random
 
 import pytest
 import torch
+from torch._tensor import Tensor
+from typing_extensions import override
 
 from veq import VQModel
 from veq.competitions.wta import WinnerTakesAll
 from veq.component import ComponentConfig
+from veq.distances.base import Distance
 from veq.distances.euclidean import EuclideanDistance, SquaredEuclideanDistance
 from veq.history import (
     ComponentSet,
@@ -152,3 +155,57 @@ def test_seed_consistency():
 
     for event in model.history:
         assert event.seed == seed
+
+
+class DummyDistance(Distance):
+    some_setting = 0
+
+    def __init__(self, some_setting: int = 0):
+        super().__init__()
+        self.some_setting = some_setting
+
+    @override
+    def forward(self, x: torch.Tensor, w: torch.Tensor) -> Tensor:
+        return torch.tensor(data=[0])
+
+    @override
+    def settings(self) -> dict[str, object]:
+        return {"some_setting": self.some_setting}
+
+
+def test_set_attr_correct_old_new():
+    """Setting and attribute in a VQModel should store old and new settings
+    correctly."""
+    model = VQModel(
+        prototypes=LabeledPrototypes(distribution={0: 1, 1: 1}, dim=1),
+        distance=DummyDistance(),
+        readout=WinnerLabel(),
+    )
+    model.distance = model.distance.replace(some_setting=1)
+
+    assert isinstance(model.history[-1].details, ConfigChanged)
+    assert model.history[-1].details.changes["some_setting"] == 1
+
+
+def test_prototype_setting():
+    """testing that changing prototypes in settings, does not change prototypes
+    positions themselves."""
+
+    prototypes = LabeledPrototypes(distribution={0: 1, 1: 1}, dim=5)
+    settings = prototypes.settings()
+
+    assert isinstance(settings["distribution"], dict)
+    settings["distribution"][0] = 2
+
+    assert prototypes._distribution[0] == 1
+
+
+def test_prototype_history():
+    """testing that changing prototypes distribution does not record dim in history."""
+    model = create_model()
+    model.prototypes = model.prototypes.replace(distribution={0: 3, 1: 1})
+    changes = []
+    for event in model.history:
+        if isinstance(event.details, ConfigChanged):
+            changes.extend(event.details.changes.keys())
+    assert "dim" not in changes

@@ -190,8 +190,9 @@ class VQModel(nn.Module):
             old = None
         super().__setattr__(name, value)
 
+        print(old, value)
         # recordable attributes
-        slots = [str.lower(slot.name) for slot in Slot]
+        slots = [slot.name.lower() for slot in Slot]
 
         # check if attribute is recordable
         if not isinstance(value, Component) or name not in slots:
@@ -206,13 +207,15 @@ class VQModel(nn.Module):
             for key in old.settings().keys():
                 old_val = old.settings()[key]
                 new_val = value.settings()[key]
+                print(old_val, new_val)
                 if new_val != old_val:
                     new[key] = new_val
-            details = ConfigChanged(slot=Slot[str.upper(name)], changes=new)
+            details = ConfigChanged(slot=Slot[name.upper()], changes=new)
+            print(details)
         # case the component switched to a new one
         else:
             details = ComponentSet(
-                slot=Slot[str.upper(name)],
+                slot=Slot[name.upper()],
                 component=ComponentConfig(cls=type(value), settings=value.settings()),
             )
         self._history.record(source=EventSource.USER, details=details)
